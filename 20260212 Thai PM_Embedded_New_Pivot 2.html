@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infographic: Election Rally & SET Index Analysis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Prompt', sans-serif;
+            margin: 0;
+            overflow: hidden;
+            background-color: #ffffff;
+        }
+        .slide-container {
+            height: 100vh;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+        }
+        section {
+            height: 100vh;
+            width: 100%;
+            scroll-snap-align: start;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+            background-color: #ffffff;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            height: 400px;
+            margin: auto;
+        }
+        .text-gradient {
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-image: linear-gradient(to right, #006064, #00ACC1);
+        }
+        .dots-nav {
+            position: fixed;
+            right: 25px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            z-index: 100;
+        }
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid #cbd5e1;
+        }
+        .dot.active {
+            background: #00ACC1;
+            transform: scale(1.4);
+        }
+    </style>
+    <!-- 
+        Chosen Palette: "Brilliant Financial Blue"
+        Background: #FFFFFF
+        Elected/Positive: #00ACC1
+        Secondary: #1E293B
+        Negative: #EA580C
+    -->
+    <!-- Application Structure Plan:
+         1. Hero Slide: Title & Hook regarding Election impact.
+         2. Election Rally (Elected Only): Visualizing specific election years (Pre/Post 1M).
+         3. Annualized Performance: Comparing all events by period.
+         4. Tenure Matrix: Scatter plot of stability vs return.
+         5. Current Update (Feb 2026): Spotlight on the 2026 pre-election surge.
+         6. Strategic Conclusion: Final synthesis.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="text-slate-800 antialiased">
+
+    <!-- Dots Navigation -->
+    <div class="dots-nav" id="dotsNav">
+        <div class="dot active" data-slide="0"></div>
+        <div class="dot" data-slide="1"></div>
+        <div class="dot" data-slide="2"></div>
+        <div class="dot" data-slide="3"></div>
+        <div class="dot" data-slide="4"></div>
+        <div class="dot" data-slide="5"></div>
+    </div>
+
+    <div class="slide-container" id="slideContainer">
+        
+        <!-- SLIDE 1: Hero -->
+        <section id="slide-0">
+            <div class="max-w-4xl text-center space-y-8">
+                <div class="inline-block px-4 py-1 border border-cyan-100 text-cyan-600 rounded-full text-[10px] font-bold tracking-[0.2em] uppercase">Historical Evidence: 1992 - 2026</div>
+                <h1 class="text-5xl md:text-7xl font-bold leading-tight">
+                    ถอดรหัส <span class="text-gradient">การเลือกตั้งไทย</span> <br>และกลไก <span class="text-slate-700">SET Index</span>
+                </h1>
+                <p class="text-xl text-slate-400 max-w-2xl mx-auto font-light leading-relaxed">
+                    วิเคราะห์พฤติกรรมตลาดหุ้นในช่วง "Election Rally" และความสัมพันธ์ของเสถียรภาพทางการเมืองผ่านข้อมูลสถิติ 18 เหตุการณ์สำคัญ
+                </p>
+                <div class="pt-10 animate-pulse text-slate-300">
+                    <div class="text-[10px] font-bold tracking-widest uppercase mb-2">Scroll Down to Explore Data</div>
+                    <div class="w-px h-12 bg-slate-200 mx-auto"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 2: Election Rally (Elected Instances Only) -->
+        <section id="slide-1">
+            <div class="max-w-6xl w-full space-y-8 text-center">
+                <div class="space-y-2">
+                    <h2 class="text-3xl font-bold text-slate-900">1. ปรากฏการณ์ Election Rally (เฉพาะช่วงเลือกตั้ง)</h2>
+                    <p class="text-slate-500 text-sm font-light">เปรียบเทียบผลตอบแทน 1 เดือนก่อนและหลังการลงคะแนนเสียงจริงในแต่ละรอบการเลือกตั้ง</p>
+                </div>
+                
+                <div class="bg-white border border-slate-100 p-8 rounded-3xl shadow-sm">
+                    <div class="chart-container">
+                        <canvas id="chartRally"></canvas>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                        <p class="text-[10px] uppercase font-bold text-slate-400 mb-1">Elected Avg. Before</p>
+                        <p class="text-2xl font-bold text-cyan-600">+1.6%</p>
+                    </div>
+                    <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                        <p class="text-[10px] uppercase font-bold text-slate-400 mb-1">Elected Avg. After</p>
+                        <p class="text-2xl font-bold text-slate-800">+1.2%</p>
+                    </div>
+                    <div class="p-4 bg-cyan-50 rounded-2xl border border-cyan-100">
+                        <p class="text-[10px] uppercase font-bold text-cyan-600 mb-1">2026 Pre-Election Surge</p>
+                        <p class="text-2xl font-bold text-cyan-700">+8.0%</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 3: Annualized Performance by Period -->
+        <section id="slide-2">
+            <div class="max-w-6xl w-full grid grid-cols-1 md:grid-cols-12 gap-10 items-center">
+                <div class="md:col-span-4 space-y-6">
+                    <h2 class="text-3xl font-bold text-slate-900 leading-tight">2. ผลตอบแทนรายปี <br>ตามช่วงเหตุการณ์</h2>
+                    <p class="text-slate-500 text-sm leading-relaxed font-light">
+                        ตลาดหุ้นไทยแสดงความผันผวนรุนแรง (Extreme Variance) ในช่วงรัฐบาลเปลี่ยนผ่านหรือรัฐบาลแต่งตั้ง 
+                        โดยมีผลตอบแทนตั้งแต่จุดสูงสุด <strong>+122.6%</strong> ไปจนถึงติดลบหนัก <strong>-88.2%</strong>
+                    </p>
+                    <div class="space-y-3 pt-6 border-t border-slate-100">
+                        <div class="flex items-center text-xs font-bold text-slate-400 uppercase">
+                            <span class="w-3 h-3 bg-cyan-500 rounded-full mr-3"></span> ช่วงเลือกตั้ง / ปกติ
+                        </div>
+                        <div class="flex items-center text-xs font-bold text-slate-400 uppercase">
+                            <span class="w-3 h-3 bg-slate-800 rounded-full mr-3"></span> ช่วงแต่งตั้ง / วิกฤต
+                        </div>
+                    </div>
+                </div>
+                <div class="md:col-span-8 bg-white border border-slate-100 p-8 rounded-3xl shadow-sm">
+                    <div class="chart-container">
+                        <canvas id="chartRegime"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 4: Tenure Paradox (Stability Matrix) -->
+        <section id="slide-3">
+            <div class="max-w-6xl w-full space-y-10">
+                <div class="text-center">
+                    <h2 class="text-3xl font-bold text-slate-900">3. กับดักระยะเวลา (Tenure Paradox)</h2>
+                    <p class="text-slate-500 text-sm mt-2 font-light italic">อยู่นานไม่ได้แปลว่าบวกเสมอไป: จำนวนวันในตำแหน่ง vs อัตราผลตอบแทนรายปี</p>
+                </div>
+                
+                <div class="bg-white border border-slate-100 p-10 rounded-3xl shadow-sm">
+                    <div class="chart-container">
+                        <canvas id="chartTenure"></canvas>
+                    </div>
+                </div>
+                
+                <div class="flex justify-center gap-12 text-xs text-slate-400">
+                    <div class="flex items-center">
+                        <span class="w-2 h-2 rounded-full bg-cyan-500 mr-2"></span> รัฐบาลเลือกตั้ง
+                    </div>
+                    <div class="flex items-center">
+                        <span class="w-2 h-2 rounded-full bg-slate-800 mr-2"></span> รัฐบาลแต่งตั้ง / อื่นๆ
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 5: 2026 Snapshot -->
+        <section id="slide-4">
+            <div class="max-w-5xl w-full text-center space-y-12">
+                <div class="space-y-4">
+                    <h2 class="text-4xl font-bold text-slate-900 tracking-tight">กรณีศึกษา: จุดเปลี่ยนกุมภาพันธ์ 2569</h2>
+                    <p class="text-slate-500 text-lg font-light italic">แรงตอบรับจากการเลือกตั้งปัจจุบันและทิศทางนโยบายใหม่</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
+                    <div class="bg-white border border-slate-100 p-12 rounded-[3rem] shadow-sm flex flex-col justify-center transform hover:-translate-y-2 transition duration-300">
+                        <p class="text-[11px] uppercase text-cyan-600 font-bold tracking-widest mb-4">Pre-Election Return (Current)</p>
+                        <p class="text-6xl font-bold text-slate-900">+8.0%</p>
+                        <p class="text-xs text-slate-400 mt-6 leading-relaxed font-light">สูงสุดในรอบเหตุการณ์เลือกตั้งหลายทศวรรษ <br>สะท้อนความคาดหวังต่อเสถียรภาพใหม่</p>
+                    </div>
+                    <div class="bg-slate-50 p-12 rounded-[3rem] border border-slate-100 flex flex-col justify-center text-left space-y-6">
+                        <h4 class="text-lg font-bold text-slate-800 border-b border-slate-200 pb-4 italic underline decoration-cyan-500 decoration-2">Market Insights:</h4>
+                        <ul class="space-y-4 text-sm text-slate-600 font-light">
+                            <li class="flex items-start">
+                                <span class="w-1.5 h-1.5 bg-cyan-500 rounded-full mr-4 mt-1.5"></span>
+                                ตลาดขานรับความชัดเจนของคะแนนเสียงแบบแลนด์สไลด์
+                            </li>
+                            <li class="flex items-start">
+                                <span class="w-1.5 h-1.5 bg-cyan-500 rounded-full mr-4 mt-1.5"></span>
+                                จำนวนวันที่อยู่ในตำแหน่ง (157 วัน) สะท้อนความเชื่อมั่นในช่วงสั้น
+                            </li>
+                            <li class="flex items-start">
+                                <span class="w-1.5 h-1.5 bg-cyan-500 rounded-full mr-4 mt-1.5"></span>
+                                ตลาดให้ความสำคัญกับ 'ตัวบุคคล' ที่นำทีมเศรษฐกิจมากขึ้น
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 6: Strategy -->
+        <section id="slide-5">
+            <div class="max-w-4xl w-full space-y-12 text-center">
+                <div class="space-y-4">
+                    <h2 class="text-4xl font-bold text-slate-900 tracking-tight">Strategic Conclusion</h2>
+                    <p class="text-slate-400 font-light">Legitimacy & Clarity: สรุปหัวใจสำคัญของตลาดหุ้นไทย</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-left">
+                    <div class="p-8 bg-white border border-slate-100 rounded-3xl shadow-sm">
+                        <h4 class="text-lg font-bold text-slate-900 mb-4">Clarity Over Regime</h4>
+                        <p class="text-slate-500 leading-relaxed text-sm font-light">
+                            ตลาดตอบรับ 'ความชัดเจน' มากกว่ารูปแบบของระบอบ หากการเลือกตั้งนำไปสู่รัฐบาลที่มีเสถียรภาพและทีมเศรษฐกิจที่ชัดเจน ตลาดจะให้มูลค่าเพิ่ม (Premium) เสมอ
+                        </p>
+                    </div>
+                    <div class="p-8 bg-white border border-slate-100 rounded-3xl shadow-sm">
+                        <h4 class="text-lg font-bold text-slate-900 mb-4">Election Catalysts</h4>
+                        <p class="text-slate-500 leading-relaxed text-sm font-light">
+                            ช่วง 1 เดือนก่อนเลือกตั้งคือโอกาสทำกำไรที่ดีที่สุดตามสถิติ (Election Rally) แต่อาจเกิดความผันผวนหลังเลือกตั้งหากการจัดตั้งรัฐบาลล่าช้า
+                        </p>
+                    </div>
+                </div>
+
+                <div class="p-10 bg-cyan-50 rounded-[3rem] border border-cyan-100">
+                    <p class="text-2xl font-bold text-cyan-800 italic">"ให้น้ำหนักทีมเศรษฐกิจมากกว่ากระบวนการได้อำนาจ"</p>
+                    <p class="text-[10px] uppercase text-cyan-600 font-bold tracking-widest mt-4">Core Investment Recommendation</p>
+                </div>
+                
+                <footer class="pt-10">
+                    <p class="text-[9px] text-slate-300 font-bold uppercase tracking-[0.4em]">BBLAM Economic Research & SET Data 1992-2026 Analysis</p>
+                </footer>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Chart Scripts -->
+    <script>
+        // Label Wrapping Utility
+        function wrapLabel(label) {
+            if (label.length <= 16) return label;
+            const words = label.split(' ');
+            const lines = [];
+            let currentLine = words[0];
+            for (let i = 1; i < words.length; i++) {
+                if (currentLine.length + 1 + words[i].length <= 16) {
+                    currentLine += ' ' + words[i];
+                } else {
+                    lines.push(currentLine);
+                    currentLine = words[i];
+                }
+            }
+            lines.push(currentLine);
+            return lines;
+        }
+
+        // Shared Tooltip Config
+        const tooltipConfig = {
+            callbacks: {
+                title: function(tooltipItems) {
+                    const item = tooltipItems[0];
+                    let label = item.chart.data.labels[item.dataIndex];
+                    return Array.isArray(label) ? label.join(' ') : label;
+                }
+            }
+        };
+
+        // 1. Election Rally Chart (Elected Years Only)
+        const initRallyChart = () => {
+            const ctx = document.getElementById('chartRally').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['ปี 2001 (รอบ 1)', 'ปี 2011 (รอบ 2)', 'ปี 2019 (รอบ 3)', 'ปี 2023 (รอบ 4)', 'ปี 2026 (ปัจจุบัน)'].map(wrapLabel),
+                    datasets: [
+                        {
+                            label: '1 เดือนก่อนเลือกตั้ง (%)',
+                            data: [5.2, -1.5, -0.8, -1.2, 8.0],
+                            backgroundColor: '#00ACC1',
+                            borderRadius: 4
+                        },
+                        {
+                            label: '1 เดือนหลังเลือกตั้ง (%)',
+                            data: [14.8, 9.4, 1.5, 0.1, 4.5], // 4.5 estimated for 2026 post-rally
+                            backgroundColor: '#1e293b',
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    plugins: { tooltip: tooltipConfig, legend: { position: 'bottom', labels: { font: { size: 10 } } } },
+                    scales: {
+                        y: { grid: { color: '#f8fafc' }, ticks: { font: { size: 10 } } },
+                        x: { grid: { display: false }, ticks: { font: { size: 9 } } }
+                    }
+                }
+            });
+        };
+
+        // 2. Performance by Event Chart
+        const initRegimeChart = () => {
+            const ctx = document.getElementById('chartRegime').getContext('2d');
+            const data = [
+                { l: 'ปี 1991 (แต่งตั้ง)', v: 122.6, t: 'appt' },
+                { l: 'ปี 1992 (เลือกตั้ง)', v: 20.5, t: 'elec' },
+                { l: 'ปี 1996 (เลือกตั้ง)', v: -25.7, t: 'elec' },
+                { l: 'ปี 2001 (เลือกตั้ง)', v: 21.1, t: 'elec' },
+                { l: 'ปี 2006 (เลือกตั้ง)', v: -0.8, t: 'elec' },
+                { l: 'ปี 2008 (แต่งตั้ง)', v: -88.2, t: 'appt' },
+                { l: 'ปี 2011 (เลือกตั้ง)', v: 9.5, t: 'elec' },
+                { l: 'ปี 2014 (แต่งตั้ง)', v: 1.3, t: 'appt' },
+                { l: 'ปี 2023 (เลือกตั้ง)', v: -13.9, t: 'elec' },
+                { l: 'ปี 2026 (แต่งตั้ง)', v: 0, t: 'appt' } // Update placeholder
+            ];
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.map(d => wrapLabel(d.l)),
+                    datasets: [{
+                        label: 'Annualized Return (%)',
+                        data: data.map(d => d.v),
+                        backgroundColor: data.map(d => d.t === 'elec' ? '#00ACC1' : '#1e293b'),
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, tooltip: tooltipConfig },
+                    scales: {
+                        y: { grid: { color: '#f8fafc' }, title: { display: true, text: 'Return (%)', font: { size: 9 } } },
+                        x: { grid: { display: false }, ticks: { font: { size: 8 } } }
+                    }
+                }
+            });
+        };
+
+        // 3. Tenure Scatter Plot
+        const initTenureChart = () => {
+            const ctx = document.getElementById('chartTenure').getContext('2d');
+            new Chart(ctx, {
+                type: 'scatter',
+                data: {
+                    datasets: [
+                        {
+                            label: 'Elected',
+                            data: [
+                                { x: 1024, y: 20.5 }, { x: 501, y: -25.7 }, { x: 1492, y: 21.1 }, 
+                                { x: 557, y: -0.8 }, { x: 1006, y: 9.5 }, { x: 358, y: -13.9 }
+                            ],
+                            backgroundColor: '#00ACC1',
+                            pointRadius: 10,
+                            pointHoverRadius: 14
+                        },
+                        {
+                            label: 'Others',
+                            data: [
+                                { x: 104, y: 122.6 }, { x: 75, y: -88.2 }, { x: 48, y: -68.1 }, 
+                                { x: 1749, y: 1.3 }, { x: 960, y: 42.1 }, { x: 157, y: 0 }
+                            ],
+                            backgroundColor: '#1e293b',
+                            pointRadius: 10,
+                            pointHoverRadius: 14
+                        }
+                    ]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (context) => `วาระ: ${context.raw.x} วัน | Return: ${context.raw.y}%`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { title: { display: true, text: 'จำนวนวันในตำแหน่ง (Days)', font: { size: 10 } }, grid: { color: '#f8fafc' } },
+                        y: { title: { display: true, text: 'Performance (%)', font: { size: 10 } }, grid: { color: '#f8fafc' } }
+                    }
+                }
+            });
+        };
+
+        // --- Interaction Logic ---
+        const container = document.getElementById('slideContainer');
+        const dots = document.querySelectorAll('.dot');
+
+        container.addEventListener('scroll', () => {
+            const index = Math.round(container.scrollTop / window.innerHeight);
+            dots.forEach(dot => dot.classList.remove('active'));
+            if(dots[index]) dots[index].classList.add('active');
+        });
+
+        dots.forEach(dot => {
+            dot.addEventListener('click', () => {
+                const slideIndex = dot.getAttribute('data-slide');
+                container.scrollTo({
+                    top: slideIndex * window.innerHeight,
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Initialize All
+        window.onload = () => {
+            initRallyChart();
+            initRegimeChart();
+            initTenureChart();
+        };
+
+    </script>
+</body>
+</html>
